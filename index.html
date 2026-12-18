@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hifadhi Yangu Binafsi (Vault)</title>
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1e429f;
+            --danger: #e02424;
+            --success: #057a55;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        /* Login Screen */
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-card h2 {
+            text-align: center;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        .login-card p {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: var(--text);
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        .success-msg {
+            color: var(--success);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Dashboard */
+        #dashboard-screen {
+            display: none;
+        }
+        header {
+            background: var(--card);
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        header h1 {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            background: var(--card);
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .panel {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: none;
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h3 {
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+
+        /* File Grid */
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .file-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+        }
+        .file-preview {
+            height: 150px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .file-preview img, .file-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .doc-icon {
+            font-size: 3rem;
+        }
+        .file-info {
+            padding: 12px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .file-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            word-break: break-all;
+            margin-bottom: 6px;
+        }
+        .file-meta {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .file-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .file-actions a {
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            padding: 8px 12px;
+            background: #e0e7ff;
+            border-radius: 6px;
+            text-align: center;
+            flex-grow: 1;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SEHEMU YA LOGIN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>Hifadhi Yangu (Vault)</h2>
+            <p>Ingia kutazama picha, video na nyaraka zako</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email / Username</label>
+                    <input type="email" id="login-email" placeholder="andika@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Ingiza password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Ingia</button>
+                <div id="login-error" class="error-msg">Email au Password si sahihi!</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-screen">
+        <header>
+            <h1>Hifadhi Yangu Binafsi</h1>
+            <div>
+                <span id="user-display" style="font-size: 0.85rem; color: var(--muted); margin-right: 10px;"></span>
+                <button class="btn btn-secondary" onclick="logout()">Toka (Logout)</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="switchTab('files-panel', this)">Data Zangu</button>
+                <button class="tab-btn" onclick="switchTab('upload-panel', this)">+ Ongeza Data</button>
+                <button class="tab-btn" onclick="switchTab('settings-panel', this)">Badili Password</button>
+            </div>
+
+            <!-- 1. TAZAMA NA FUTA DATA -->
+            <div id="files-panel" class="panel active">
+                <h3>Faili Zilizohifadhiwa</h3>
+                <div class="filter-bar">
+                    <input type="text" id="search-input" placeholder="Tafuta jina la faili..." oninput="renderFiles()">
+                    <select id="type-filter" onchange="renderFiles()">
+                        <option value="all">Aina Zote</option>
+                        <option value="image">Picha</option>
+                        <option value="video">Video</option>
+                        <option value="document">Documents</option>
+                    </select>
+                </div>
+                <div id="file-list" class="file-grid">
+                    <!-- Faili zitaonekana hapa -->
+                </div>
+            </div>
+
+            <!-- 2. ONGEZA DATA MPYA -->
+            <div id="upload-panel" class="panel">
+                <h3>Pakia Picha, Video au Document</h3>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="file-title">Jina la Faili (Hiari)</label>
+                        <input type="text" id="file-title" placeholder="Mfano: Cheti cha Kuzaliwa">
+                    </div>
+                    <div class="form-group">
+                        <label for="file-input">Chagua Faili Kutoka Kwenye Kifaa Chako</label>
+                        <input type="file" id="file-input" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="upload-btn">Hifadhi Data</button>
+                    <div id="upload-success" class="success-msg">Faili limehifadhiwa kikamilifu!</div>
+                    <div id="upload-error" class="error-msg">Imeshindwa kuhifadhi faili.</div>
+                </form>
+            </div>
+
+            <!-- 3. BADILI PASSWORD -->
+            <div id="settings-panel" class="panel">
+                <h3>Badili Password ya Kuingia</h3>
+                <form id="password-form" style="max-width: 400px;">
+                    <div class="form-group">
+                        <label for="old-password">Password ya Sasa</label>
+                        <input type="password" id="old-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-password">Password Mpya</label>
+                        <input type="password" id="new-password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Rudia Password Mpya</label>
+                        <input type="password" id="confirm-password" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sasisha Password</button>
+                    <div id="pwd-success" class="success-msg">Password imebadilishwa kikamilifu!</div>
+                    <div id="pwd-error" class="error-msg"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mipangilio ya Mwanzo
+        const DEFAULT_PASS = "Fat-here17";
+        const STORAGE_PASS_KEY = "vault_user_password";
+        const STORAGE_EMAIL_KEY = "vault_user_email";
+
+        // Pata password na email zilizohifadhiwa au tumia za mwanzo
+        function getSavedPassword() {
+            return localStorage.getItem(STORAGE_PASS_KEY) || DEFAULT_PASS;
+        }
+        function getSavedEmail() {
+            return localStorage.getItem(STORAGE_EMAIL_KEY) || "";
+        }
+
+        // IndexedDB kwa ajili ya kuhifadhi Picha, Video, na Documents
+        let db;
+        const dbRequest = indexedDB.open("PersonalVaultDB", 1);
+
+        dbRequest.onupgradeneeded = function(event) {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains("files")) {
+                db.createObjectStore("files", { keyPath: "id", autoIncrement: true });
+            }
+        };
+
+        dbRequest.onsuccess = function(event) {
+            db = event.target.result;
+        };
+
+        // 1. LOGIN LOGIC
+        document.getElementById("login-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value.trim().toLowerCase();
+            const pass = document.getElementById("login-password").value;
+            const errBox = document.getElementById("login-error");
+
+            const savedEmail = getSavedEmail();
+            const savedPass = getSavedPassword();
+
+            // Ikiwa ni mara ya kwanza kuingia, inasajili email yako moja kwa moja
+            if (pass === savedPass && (savedEmail === "" || savedEmail === email)) {
+                if (savedEmail === "") {
+                    localStorage.setItem(STORAGE_EMAIL_KEY, email);
+                }
+                errBox.style.display = "none";
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("dashboard-screen").style.display = "block";
+                document.getElementById("user-display").textContent = email;
+                renderFiles();
+            } else {
+                errBox.style.display = "block";
+            }
+        });
+
+        function logout() {
+            document.getElementById("login-password").value = "";
+            document.getElementById("dashboard-screen").style.display = "none";
+            document.getElementById("login-screen").style.display = "flex";
+        }
+
+        // 2. KUBADILI TABS
+        function switchTab(panelId, btnElement) {
+            document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(panelId).classList.add("active");
+            btnElement.classList.add("active");
+            if (panelId === "files-panel") {
+                renderFiles();
+            }
+        }
+
+        // 3. KUONGEZA DATA MPYA (UPLOAD)
+        document.getElementById("upload-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById("file-input");
+            const titleInput = document.getElementById("file-title").value.trim();
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            const uploadBtn = document.getElementById("upload-btn");
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = "Inahifadhi...";
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const fileCategory = file.type.startsWith("image/") ? "image" :
+                                     file.type.startsWith("video/") ? "video" : "document";
+
+                const newRecord = {
+                    title: titleInput || file.name,
+                    originalName: file.name,
+                    type: file.type,
+                    category: fileCategory,
+                    size: (file.size / 1024).toFixed(1) + " KB",
+                    date: new Date().toLocaleDateString("sw-TZ"),
+                    data: event.target.result // Base64
+                };
+
+                const tx = db.transaction(["files"], "readwrite");
+                const store = tx.objectStore("files");
+                const req = store.add(newRecord);
+
+                req.onsuccess = function() {
+                    document.getElementById("upload-success").style.display = "block";
+                    document.getElementById("upload-error").style.display = "none";
+                    document.getElementById("upload-form").reset();
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = "Hifadhi Data";
+                    setTimeout(() => {
+                        document.getElementById("upload-success").style.display = "none";
+                    }, 3000);
+                };
+
+                req.onerror = function() {
+                    document.getElementById("upload-error").style.display = "block";
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = "Hifadhi Data";
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 4. KUONYESHA DATA ZOTE
+        function renderFiles() {
+            if (!db) return;
+            const listContainer = document.getElementById("file-list");
+            const searchQuery = document.getElementById("search-input").value.toLowerCase();
+            const typeFilter = document.getElementById("type-filter").value;
+
+            const tx = db.transaction(["files"], "readonly");
+            const store = tx.objectStore("files");
+            const req = store.getAll();
+
+            req.onsuccess = function() {
+                const files = req.result;
+                listContainer.innerHTML = "";
+
+                const filtered = files.filter(f => {
+                    const matchesSearch = f.title.toLowerCase().includes(searchQuery) || f.originalName.toLowerCase().includes(searchQuery);
+                    const matchesType = typeFilter === "all" || f.category === typeFilter;
+                    return matchesSearch && matchesType;
+                });
+
+                if (filtered.length === 0) {
+                    listContainer.innerHTML = "<p style='color: var(--muted); grid-column: 1 / -1; text-align:center; padding: 20px;'>Hakuna faili zilizopatikana.</p>";
+                    return;
+                }
+
+                filtered.reverse().forEach(item => {
+                    let previewHTML = "";
+                    if (item.category === "image") {
+                        previewHTML = `<img src="${item.data}" alt="${item.title}">`;
+                    } else if (item.category === "video") {
+                        previewHTML = `<video src="${item.data}" controls></video>`;
+                    } else {
+                        previewHTML = `<div class="doc-icon">📄</div>`;
+                    }
+
+                    const card = document.createElement("div");
+                    card.className = "file-card";
+                    card.innerHTML = `
+                        <div class="file-preview">${previewHTML}</div>
+                        <div class="file-info">
+                            <div>
+                                <div class="file-name">${item.title}</div>
+                                <div class="file-meta">${item.category.toUpperCase()} • ${item.size} • ${item.date}</div>
+                            </div>
+                            <div class="file-actions">
+                                <a href="${item.data}" download="${item.originalName}">Pakua</a>
+                                <button class="btn btn-danger" onclick="deleteFile(${item.id})">Futa</button>
+                            </div>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            };
+        }
+
+        // 5. KUFUTA DATA
+        function deleteFile(id) {
+            if (!confirm("Una uhakika unataka kufuta faili hili?")) return;
+            const tx = db.transaction(["files"], "readwrite");
+            const store = tx.objectStore("files");
+            const req = store.delete(id);
+            req.onsuccess = function() {
+                renderFiles();
+            };
+        }
+
+        // 6. KUBADILI PASSWORD
+        document.getElementById("password-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const oldPass = document.getElementById("old-password").value;
+            const newPass = document.getElementById("new-password").value;
+            const confirmPass = document.getElementById("confirm-password").value;
+
+            const errBox = document.getElementById("pwd-error");
+            const successBox = document.getElementById("pwd-success");
+
+            errBox.style.display = "none";
+            successBox.style.display = "none";
+
+            if (oldPass !== getSavedPassword()) {
+                errBox.textContent = "Password ya sasa si sahihi.";
+                errBox.style.display = "block";
+                return;
+            }
+            if (newPass !== confirmPass) {
+                errBox.textContent = "Password mpya hazifanani.";
+                errBox.style.display = "block";
+                return;
+            }
+
+            localStorage.setItem(STORAGE_PASS_KEY, newPass);
+            successBox.style.display = "block";
+            document.getElementById("password-form").reset();
+            setTimeout(() => {
+                successBox.style.display = "none";
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
